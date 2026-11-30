@@ -1,0 +1,4 @@
+[
+  {"subject":"A quick introduction, {{firstName}}","body":"Hi {{firstName}},\n\nI wanted to introduce myself and see if this might be relevant for {{company}}.\n\nBest","delayMinutes":0},
+  {"subject":"Following up, {{firstName}}","body":"Hi {{firstName}},\n\nJust following up on my earlier note. Happy to share more if useful.\n\nBest","delayMinutes":5}
+]
