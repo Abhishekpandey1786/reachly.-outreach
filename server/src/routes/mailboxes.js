@@ -18,7 +18,21 @@ router.get('/nylas/callback', async (req, res) => {
   try {
     const jwt = (await import('jsonwebtoken')).default;
     const state = jwt.verify(req.query.state, process.env.JWT_SECRET);
-    const { data } = await axios.post(`${process.env.NYLAS_API_BASE || 'https://api.us.nylas.com/v3'}/connect/token`, { client_id: process.env.NYLAS_CLIENT_ID, client_secret: process.env.NYLAS_CLIENT_SECRET, code: req.query.code, redirect_uri: process.env.NYLAS_CALLBACK_URI }, { headers: { 'Content-Type': 'application/json' } });
+   const { data } = await axios.post(
+  `${process.env.NYLAS_API_BASE || 'https://api.us.nylas.com/v3'}/connect/token`,
+  {
+    client_id: process.env.NYLAS_CLIENT_ID,
+    client_secret: process.env.NYLAS_CLIENT_SECRET,
+    grant_type: 'authorization_code',
+    code: req.query.code,
+    redirect_uri: process.env.NYLAS_CALLBACK_URI
+  },
+  {
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  }
+);
     const grantId = data.grant_id;
     await Mailbox.findOneAndUpdate({ user: state.userId, grantId }, { user: state.userId, grantId, email: data.email || data.email_address, connected: true }, { upsert: true, new: true });
     res.redirect(`${process.env.CLIENT_URL}/mailboxes?connected=1`);
